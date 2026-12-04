@@ -14,7 +14,7 @@
     plus: 1,          // 结果非负
     integer: 1,       // 结果为整数
     columns: 1,       // 每页分栏：1 单栏 2 上下两栏
-    total: 60,        // 每页题数：30/40/60/80（单栏只支持 30/40/60）
+    total: 60,        // 每页题数：30/40/60/84（单栏只支持 30/40/60）
     pages: 1,         // 生成页数
     position: 0,      // 0 常规（= 后填） 1 随机挖空
     foot: 1,
@@ -45,7 +45,7 @@
       ];
       const countOptions = [{ v: 2, label: '两个数' }, { v: 3, label: '三个数' }, { v: 4, label: '四个数' }];
       const columnOptions = [{ v: 1, label: '1 栏' }, { v: 2, label: '2 栏' }];
-      const totalOptions = [{ v: 30, label: '30' }, { v: 40, label: '40' }, { v: 60, label: '60' }, { v: 80, label: '80' }];
+      const totalOptions = [{ v: 30, label: '30' }, { v: 40, label: '40' }, { v: 60, label: '60' }, { v: 84, label: '84' }];
       const numRangeOptions = [{ v: 2, label: '2 个' }, { v: 3, label: '3 个' }, { v: 4, label: '4 个' }];
 
       const customRange = Vue.ref(!rangeOptions.some((o) => o.v === form.max));

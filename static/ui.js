@@ -917,13 +917,26 @@
           '--paper-major-y': (p.majorY || 50) + 'mm',
         };
       });
-      return { cols, gridStyle, fontCss, glyph, padStyle, paperStyle };
+      // 纸脚那几栏渲染成一串文字，数学页要搬到顶栏用时旁，底部就不用再占位置
+      const footText = computed(() => {
+        const f = props.doc.foot;
+        if (!f) return '';
+        const parts = [];
+        if (f.name) parts.push('姓名：' + (f.nameText || '________'));
+        if (f.cls) parts.push('班级：________');
+        if (f.date) parts.push('日期：' + (f.dateText || '________'));
+        return parts.join('   ');
+      });
+      return { cols, gridStyle, fontCss, glyph, padStyle, paperStyle, footText };
     },
     template: `
       <div class="sheet" :class="doc.kind === 'math' ? 'sheet-math' : ''" :style="padStyle">
         <div class="sheet-hd" v-if="!(doc.kind === 'math' && doc.columns === 2)">
           <div class="sheet-title" :style="{ borderBottomColor: doc.line, color: doc.titleColor || '#2b3340' }">{{ doc.title || '字帖练习本' }}</div>
-          <div v-if="doc.kind === 'math'" class="sheet-time">用时：____</div>
+          <div v-if="doc.kind === 'math'" class="sheet-time">
+            <span>用时：____</span>
+            <span v-if="footText" class="sheet-time-foot">{{ footText }}</span>
+          </div>
         </div>
         <div class="sheet-bd">
           <div v-if="doc.kind === 'cn'" class="grid-cn" :class="'guide-' + (doc.guide || 'tian')"
@@ -959,7 +972,10 @@
             <div v-for="(sec, si) in items" :key="si" class="math-section">
               <div v-if="doc.columns === 2" class="math-section-hd">
                 <span class="math-section-title" :style="{ borderBottomColor: doc.line }">{{ doc.title || '口算练习' }}</span>
-                <span class="math-section-time">用时：____</span>
+                <span class="math-section-time">
+                  <span>用时：____</span>
+                  <span v-if="footText" class="math-section-time-foot">{{ footText }}</span>
+                </span>
               </div>
               <div class="math-wrap">
                 <div v-for="(it, i) in sec.items" :key="i" class="math-item"
@@ -992,8 +1008,8 @@
           </div>
         </div>
         <div class="sheet-ft">
-          <!-- 页脚：学生交作业得写名字，纸上没地方写就得手抄一行 -->
-          <div v-if="doc.foot" class="foot-fields">
+          <!-- 页脚：学生交作业得写名字，纸上没地方写就得手抄一行；数学页搬到顶栏用时旁 -->
+          <div v-if="doc.foot && doc.kind !== 'math'" class="foot-fields">
             <!-- 全局设置里填了姓名 / 开了自动日期就直接印出来，没填的仍留横线手写 -->
             <span v-if="doc.foot.name">姓名：<b v-if="doc.foot.nameText">{{ doc.foot.nameText }}</b><i v-else></i></span>
             <span v-if="doc.foot.cls">班级：<i></i></span>
