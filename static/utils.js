@@ -1456,9 +1456,13 @@
     // 标题占 6mm，标题下再留 4mm 才排题目（.math-wrap 的 padding-top）
     const headerH = 6;
     const titleGap = 4;
-    // 两栏上下叠，每栏占一半；大标题让位给各栏小标题，版心跟着多出 13mm
-    const bodyH = Z.BODY_H + (columns === 2 ? 13 : 0);
-    const availH = columns === 2 ? bodyH / 2 - headerH - titleGap : bodyH - titleGap;
+    // 两栏上下叠，每栏占一半；大标题让位给各栏小标题，版心跟着多出 13mm。
+    // 两栏之间留 4mm 呼吸位（.math-cols-2 的 row-gap），从每栏高度里扣掉一半。
+    const colGap = 4;
+    // 数学页答案写在横线上，页脚落笔空间比写字页小（.sheet-math .sheet-ft 收到 9mm），
+    // 多出来的 5mm 还给题目区，底部不再空一大截。
+    const bodyH = Z.BODY_H + (columns === 2 ? 13 : 0) + 5;
+    const availH = columns === 2 ? bodyH / 2 - colGap / 2 - headerH - titleGap : bodyH - titleGap;
     const rowH = Math.floor((availH / rows) * 100) / 100; // 向下取整，宁可差一点也别溢出
     // 每页独立出题，题目不跨页连续
     const pages = [];

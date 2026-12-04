@@ -414,6 +414,7 @@ html.dark .thumb svg { filter: brightness(.93); }
 }
 .sheet-time { position: absolute; right: 6mm; font-size: 13px; color: #56637a; letter-spacing: .5px; }
 .sheet-bd { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; min-height: 0; }
+.sheet-math .sheet-ft { height: 9mm; }
 .sheet-ft {
   /* 14mm 而不是 8mm：姓名那行离格区太近，孩子没地方落笔。
      高度加上去的是「格区到横线之间的空白」，横线仍贴着纸底 8mm 的位置。 */
@@ -665,7 +666,7 @@ html.dark .thumb svg { filter: brightness(.93); }
 /* 数学题 */
 .math-page { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .math-section { display: flex; flex-direction: column; min-height: 0; }
-.math-cols-2 { display: grid; grid-template-rows: 1fr 1fr; height: 100%; }
+.math-cols-2 { display: grid; grid-template-rows: 1fr 1fr; row-gap: 4mm; height: 100%; }
 .math-section-hd {
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 4mm 1mm; height: 6mm; flex: 0 0 auto;
@@ -683,7 +684,7 @@ html.dark .thumb svg { filter: brightness(.93); }
   font-size: 19px; color: #1f2733; padding-left: 4mm; white-space: nowrap;
   box-sizing: border-box;
 }
-.math-item .blank { min-width: 14mm; border-bottom: 1px solid #9aa5b8; height: 8mm; display: inline-block; }
+.math-item .blank { min-width: 14mm; border-bottom: 1px solid #9aa5b8; height: 5mm; display: inline-block; vertical-align: -1mm; }
 .math-item .bracket { color: #5a6679; }
 .math-item .op { margin: 0 3px; color: #4a5568; }
 

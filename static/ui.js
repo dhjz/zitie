@@ -920,7 +920,7 @@
       return { cols, gridStyle, fontCss, glyph, padStyle, paperStyle };
     },
     template: `
-      <div class="sheet" :style="padStyle">
+      <div class="sheet" :class="doc.kind === 'math' ? 'sheet-math' : ''" :style="padStyle">
         <div class="sheet-hd" v-if="!(doc.kind === 'math' && doc.columns === 2)">
           <div class="sheet-title" :style="{ borderBottomColor: doc.line, color: doc.titleColor || '#2b3340' }">{{ doc.title || '字帖练习本' }}</div>
           <div v-if="doc.kind === 'math'" class="sheet-time">用时：____</div>
