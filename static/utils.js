@@ -1453,8 +1453,8 @@
     const pageCount = Z.clamp(form.pages || 1, 1, 20);
     const colQuestions = columns === 2 ? [Math.ceil(perPage / 2), Math.floor(perPage / 2)] : [perPage];
     const rows = Math.ceil(colQuestions[0] / 3); // 每排固定 3 题，行高由可用高度反算
-    // 标题占 8mm（右边还要放用时+姓名日期两行），标题下再留 4mm 才排题目（.math-wrap 的 padding-top）
-    const headerH = 8;
+    // 标题占 6mm（用时、姓名、日期同一行排在右边），标题下再留 4mm 才排题目（.math-wrap 的 padding-top）
+    const headerH = 6;
     const titleGap = 4;
     // 两栏上下叠，每栏占一半；大标题让位给各栏小标题，版心跟着多出 13mm。
     // 两栏之间留 4mm 呼吸位（.math-cols-2 的 row-gap），从每栏高度里扣掉一半。
