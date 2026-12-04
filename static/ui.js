@@ -962,7 +962,7 @@
                 <span class="math-section-time">用时：____</span>
               </div>
               <div class="math-wrap">
-                <div v-for="(it, i) in sec.items" :key="i" class="math-item" :class="{ half: it.half || doc.columns === 2 }"
+                <div v-for="(it, i) in sec.items" :key="i" class="math-item"
                   :style="{ height: doc.cellH + 'mm', fontSize: (19 * (doc.fontScale || 1)) + 'px' }">
                   <template v-for="(p, j) in it.parts" :key="j">
                     <span v-if="p.t === 'blank'" class="blank"></span>

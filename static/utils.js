@@ -1446,29 +1446,27 @@
   };
 
   /* 数学练习：每页 30/40/60/80 题，可上下分两栏，生成 1~5 页。
-     分栏时每栏题数减半，每栏自带「标题 + 用时」；80 题一页稍微压紧行高。 */
+     分栏时每栏题数减半，每栏自带「标题 + 用时」；每排固定 3 题，行高按可用高度反算铺满。 */
   Z.genMath = (form) => {
     const columns = Number(form.columns) === 2 ? 2 : 1;
     const perPage = Z.clamp(form.total || 60, 1, 80);
     const pageCount = Z.clamp(form.pages || 1, 1, 20);
-    const half = Z.clamp(form.count || 2, 2, 4) > 2;
-    const perColumn = Math.ceil(perPage / columns);
     const colQuestions = columns === 2 ? [Math.ceil(perPage / 2), Math.floor(perPage / 2)] : [perPage];
-    const colWidth = columns === 2 ? 2 : (half ? 2 : 3); // 每行几题：两栏时每栏 2 题
-    const rows = Math.ceil(perColumn / colWidth);
-    // 每栏让出 6mm 放「标题 + 用时」
-    const headerH = columns === 2 ? 6 : 0;
-    // 两栏上下叠，每栏只占一半高度；单栏独占整版。
-    // 两栏时顶部大标题让位给各栏自己的标题，版心跟着多出 13mm
-    const availH = (Z.BODY_H + (columns === 2 ? 13 : 0) - headerH * columns) / columns;
-    const rowH = Math.round(((availH - rows * 0.3) / rows) * 100) / 100;
+    const rows = Math.ceil(colQuestions[0] / 3); // 每排固定 3 题，行高由可用高度反算
+    // 标题占 6mm，标题下再留 4mm 才排题目（.math-wrap 的 padding-top）
+    const headerH = 6;
+    const titleGap = 4;
+    // 两栏上下叠，每栏占一半；大标题让位给各栏小标题，版心跟着多出 13mm
+    const bodyH = Z.BODY_H + (columns === 2 ? 13 : 0);
+    const availH = columns === 2 ? bodyH / 2 - headerH - titleGap : bodyH - titleGap;
+    const rowH = Math.floor((availH / rows) * 100) / 100; // 向下取整，宁可差一点也别溢出
     // 每页独立出题，题目不跨页连续
     const pages = [];
     for (let p = 0; p < pageCount; p++) {
       const items = [];
       for (let i = 0; i < perPage; i++) {
         const q = Z.makeQuestion(form);
-        items.push({ parts: Z.questionParts(q), half });
+        items.push({ parts: Z.questionParts(q) });
       }
       const sections = [];
       let offset = 0;
@@ -1480,7 +1478,7 @@
     }
     return {
       doc: {
-        kind: 'math', title: form.title, cols: half ? 2 : 3, cellH: rowH,
+        kind: 'math', title: form.title, cols: 3, cellH: rowH,
         columns, fontScale: perPage >= 80 ? 0.85 : 1,
         line: form.border_color || 'rgb(56, 152, 219)', ink: form.font_color,
         foot: Z.footOf(form.foot),
