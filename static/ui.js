@@ -921,8 +921,9 @@
     },
     template: `
       <div class="sheet" :style="padStyle">
-        <div class="sheet-hd">
+        <div class="sheet-hd" v-if="!(doc.kind === 'math' && doc.columns === 2)">
           <div class="sheet-title" :style="{ borderBottomColor: doc.line, color: doc.titleColor || '#2b3340' }">{{ doc.title || '字帖练习本' }}</div>
+          <div v-if="doc.kind === 'math'" class="sheet-time">用时：____</div>
         </div>
         <div class="sheet-bd">
           <div v-if="doc.kind === 'cn'" class="grid-cn" :class="'guide-' + (doc.guide || 'tian')"
@@ -954,15 +955,24 @@
             <z-cell-pen v-for="(c, i) in cells" :key="i" :cell="c" :ink="doc.ink"
               :cell-h="doc.cellH || 10" :cell-w="doc.cellW || doc.cellH || 10"></z-cell-pen>
           </div>
-          <div v-else-if="doc.kind === 'math'" class="math-wrap">
-            <div v-for="(it, i) in items" :key="i" class="math-item" :class="{ half: it.half }">
-              <template v-for="(p, j) in it.parts" :key="j">
-                <span v-if="p.t === 'blank'" class="blank"></span>
-                <span v-else-if="p.t === 'op'" class="op">{{ p.v }}</span>
-                <span v-else-if="p.t === 'bracket'" class="bracket">{{ p.v }}</span>
-                <span v-else-if="p.t === 'eq'" class="op">{{ p.v }}</span>
-                <span v-else>{{ p.v }}</span>
-              </template>
+          <div v-else-if="doc.kind === 'math'" class="math-page" :class="'math-cols-' + (doc.columns || 1)">
+            <div v-for="(sec, si) in items" :key="si" class="math-section">
+              <div v-if="doc.columns === 2" class="math-section-hd">
+                <span class="math-section-title" :style="{ borderBottomColor: doc.line }">{{ doc.title || '口算练习' }}</span>
+                <span class="math-section-time">用时：____</span>
+              </div>
+              <div class="math-wrap">
+                <div v-for="(it, i) in sec.items" :key="i" class="math-item" :class="{ half: it.half || doc.columns === 2 }"
+                  :style="{ height: doc.cellH + 'mm', fontSize: (19 * (doc.fontScale || 1)) + 'px' }">
+                  <template v-for="(p, j) in it.parts" :key="j">
+                    <span v-if="p.t === 'blank'" class="blank"></span>
+                    <span v-else-if="p.t === 'op'" class="op">{{ p.v }}</span>
+                    <span v-else-if="p.t === 'bracket'" class="bracket">{{ p.v }}</span>
+                    <span v-else-if="p.t === 'eq'" class="op">{{ p.v }}</span>
+                    <span v-else>{{ p.v }}</span>
+                  </template>
+                </div>
+              </div>
             </div>
           </div>
           <div v-else-if="doc.kind === 'paper'" class="paper" :class="'paper-' + doc.paper.type"

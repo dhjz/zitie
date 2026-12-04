@@ -1445,27 +1445,48 @@
     };
   };
 
-  /* 数学练习：每页 60 题，2 个数一行 3 题，3~4 个数一行 2 题 */
+  /* 数学练习：每页 30/40/60/80 题，可上下分两栏，生成 1~5 页。
+     分栏时每栏题数减半，每栏自带「标题 + 用时」；80 题一页稍微压紧行高。 */
   Z.genMath = (form) => {
-    const total = Z.clamp(form.total || 60, 1, 400);
+    const columns = Number(form.columns) === 2 ? 2 : 1;
+    const perPage = Z.clamp(form.total || 60, 1, 80);
+    const pageCount = Z.clamp(form.pages || 1, 1, 20);
     const half = Z.clamp(form.count || 2, 2, 4) > 2;
-    const items = [];
-    for (let i = 0; i < total; i++) {
-      const q = Z.makeQuestion(form);
-      items.push({ parts: Z.questionParts(q), half });
+    const perColumn = Math.ceil(perPage / columns);
+    const colQuestions = columns === 2 ? [Math.ceil(perPage / 2), Math.floor(perPage / 2)] : [perPage];
+    const colWidth = columns === 2 ? 2 : (half ? 2 : 3); // 每行几题：两栏时每栏 2 题
+    const rows = Math.ceil(perColumn / colWidth);
+    // 每栏让出 6mm 放「标题 + 用时」
+    const headerH = columns === 2 ? 6 : 0;
+    // 两栏上下叠，每栏只占一半高度；单栏独占整版。
+    // 两栏时顶部大标题让位给各栏自己的标题，版心跟着多出 13mm
+    const availH = (Z.BODY_H + (columns === 2 ? 13 : 0) - headerH * columns) / columns;
+    const rowH = Math.round(((availH - rows * 0.3) / rows) * 100) / 100;
+    // 每页独立出题，题目不跨页连续
+    const pages = [];
+    for (let p = 0; p < pageCount; p++) {
+      const items = [];
+      for (let i = 0; i < perPage; i++) {
+        const q = Z.makeQuestion(form);
+        items.push({ parts: Z.questionParts(q), half });
+      }
+      const sections = [];
+      let offset = 0;
+      for (const n of colQuestions) {
+        sections.push({ items: items.slice(offset, offset + n) });
+        offset += n;
+      }
+      pages.push(sections);
     }
-    // 一页铺 20 行，行高按可用高度反算，题目上下均匀
-    const rows = 20;
-    const rowH = Math.round(((Z.BODY_H - rows * 0.3) / rows) * 100) / 100;
-    const perPage2 = half ? rows * 2 : rows * 3;
     return {
       doc: {
         kind: 'math', title: form.title, cols: half ? 2 : 3, cellH: rowH,
+        columns, fontScale: perPage >= 80 ? 0.85 : 1,
         line: form.border_color || 'rgb(56, 152, 219)', ink: form.font_color,
         foot: Z.footOf(form.foot),
       },
       pages: [],
-      items: Z.paginate(items, perPage2),
+      items: pages,
     };
   };
 
