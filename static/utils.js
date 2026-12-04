@@ -1464,44 +1464,37 @@
     const bodyH = Z.BODY_H + (columns === 2 ? 13 : 0) + 10;
     const availH = columns === 2 ? bodyH / 2 - colGap / 2 - headerH - titleGap : bodyH - titleGap;
     const rowH = Math.floor((availH / rows) * 100) / 100; // 向下取整，宁可差一点也别溢出
-    // 同一批（所有页）里算式不重样：先随机生成，撞到已有的就重出。
-    // 挖空位置不同仍算同一道。范围太小、组合数不够时无法避免重复，
-    // 这时候把重复的挪开，别连着出同一道。
+    // 每页独立出题、页内不重样：挖空位置不同也算同一道，跨页允许出现相同算式。
     const questionKey = (q) => `${q.nums.join(',')}|${q.ops.join(',')}|${q.brackets ? 1 : 0}`;
-    const need = perPage * pageCount;
-    const questions = [];
-    const seen = new Set();
-    for (let i = 0; i < need; i++) {
-      let q = Z.makeQuestion(form);
-      let key = questionKey(q);
-      for (let retry = 0; retry < 100 && seen.has(key); retry++) {
-        q = Z.makeQuestion(form);
-        key = questionKey(q);
-      }
-      seen.add(key);
-      questions.push(q);
-    }
-    // 组合不够时把挨着的同式题和别处的异式题对调，开关不能制造新的相邻重复
-    const keyOf = (i) => questionKey(questions[i]);
-    for (let i = 1; i < questions.length; i++) {
-      if (keyOf(i) !== keyOf(i - 1)) continue;
-      for (let j = 0; j < questions.length; j++) {
-        if (j === i || j === i - 1) continue;
-        if (keyOf(j) === keyOf(i - 1)) continue;
-        if (j > 0 && keyOf(i) === keyOf(j - 1)) continue;
-        if (j < questions.length - 1 && keyOf(i) === keyOf(j + 1)) continue;
-        [questions[i], questions[j]] = [questions[j], questions[i]];
-        break;
-      }
-    }
     const pages = [];
-    let at = 0;
     for (let p = 0; p < pageCount; p++) {
-      const items = [];
+      const seen = new Set();
+      const qs = [];
       for (let i = 0; i < perPage; i++) {
-        const q = questions[at++];
-        items.push({ parts: Z.questionParts(q) });
+        let q = Z.makeQuestion(form);
+        let key = questionKey(q);
+        // 撞到本页已有的算式就重出；400 次重试足够覆盖常规题量。
+        for (let retry = 0; retry < 400 && seen.has(key); retry++) {
+          q = Z.makeQuestion(form);
+          key = questionKey(q);
+        }
+        seen.add(key);
+        qs.push(q);
       }
+      // 组合数实在不够时无法彻底去重，把挨着的同式题和别处的异式题对调，别连着出现。
+      const keyOf = (i) => questionKey(qs[i]);
+      for (let i = 1; i < qs.length; i++) {
+        if (keyOf(i) !== keyOf(i - 1)) continue;
+        for (let j = 0; j < qs.length; j++) {
+          if (j === i || j === i - 1) continue;
+          if (keyOf(j) === keyOf(i - 1)) continue;
+          if (j > 0 && keyOf(i) === keyOf(j - 1)) continue;
+          if (j < qs.length - 1 && keyOf(i) === keyOf(j + 1)) continue;
+          [qs[i], qs[j]] = [qs[j], qs[i]];
+          break;
+        }
+      }
+      const items = qs.map((q) => ({ parts: Z.questionParts(q) }));
       const sections = [];
       let offset = 0;
       for (const n of colQuestions) {
