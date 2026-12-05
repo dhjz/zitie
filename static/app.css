@@ -409,11 +409,11 @@ html.dark .thumb svg { filter: brightness(.93); }
 }
 .sheet-hd { height: 13mm; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; position: relative; }
 .sheet-title {
-  font-size: 17px; font-weight: 600; color: #2b3340; letter-spacing: 1px;
+  font-size: 17px; font-weight: 600; color: #000; letter-spacing: 1px;
   padding: 0 12px 3px; border-bottom: 2px solid currentColor;
 }
-.sheet-time { position: absolute; right: 6mm; display: flex; flex-direction: row; align-items: baseline; gap: 2mm; white-space: nowrap; font-size: 13px; color: #56637a; letter-spacing: .5px; }
-.sheet-time-foot { font-size: 10px; color: #6b7688; }
+.sheet-time { position: absolute; right: 6mm; display: flex; flex-direction: row; align-items: baseline; gap: 2mm; white-space: nowrap; font-size: 13px; color: #000; letter-spacing: .5px; }
+.sheet-time-foot { font-size: 10px; color: #000; }
 .sheet-bd { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; min-height: 0; }
 .sheet-math .sheet-ft { height: 4mm; }
 /* 数学练习页：题目、标题、用时和姓名日期等可见文字统一用纯黑 */
@@ -433,14 +433,14 @@ html.dark .thumb svg { filter: brightness(.93); }
      高度加上去的是「格区到横线之间的空白」，横线仍贴着纸底 8mm 的位置。 */
   position: relative; height: 14mm; flex: 0 0 auto;
   display: flex; align-items: flex-end; justify-content: center;
-  font-size: 10px; color: #98a2b3; letter-spacing: .5px;
+  font-size: 10px; color: #000; letter-spacing: .5px;
 }
 /* 页脚那几栏：姓名 / 班级 / 日期，横线上给孩子填。
    没开页脚时页码还是居中（跟以前一样），开了就压到右边，别跟姓名挤 */
-.foot-fields { display: flex; gap: 7mm; color: #56637a; font-size: 11px; }
+.foot-fields { display: flex; gap: 7mm; color: #000; font-size: 11px; }
 .foot-fields i { display: inline-block; width: 22mm; border-bottom: 1px solid #c6cfdc; height: 3.2mm; }
 /* 全局设置里填了姓名 / 开了自动日期，就直接印字；字比横线长的时候别把后一栏挤跑 */
-.foot-fields b { font-weight: 500; color: #3b4658; border-bottom: 1px solid #dbe2ec; padding: 0 2mm; max-width: 46mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: inline-block; vertical-align: bottom; }
+.foot-fields b { font-weight: 500; color: #000; border-bottom: 1px solid #dbe2ec; padding: 0 2mm; max-width: 46mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: inline-block; vertical-align: bottom; }
 .foot-page { position: absolute; right: 0; bottom: 0; }
 
 /* 订正格：每页尾巴上一行「改错」区。
@@ -453,7 +453,7 @@ html.dark .thumb svg { filter: brightness(.93); }
   border: 1px solid var(--cell-line, #3898db); border-radius: 1mm;
   padding: 2.6mm 2mm 1.4mm; color: var(--cell-line, #3898db);
 }
-.fix-tag { font-size: 10px; letter-spacing: 1px; flex: 0 0 auto; color: #6b7688; }
+.fix-tag { font-size: 10px; letter-spacing: 1px; flex: 0 0 auto; color: #000; }
 .fix-row i { flex: 1 1 0; border-bottom: 1px dashed color-mix(in srgb, currentColor 45%, #fff); height: 60%; }
 
 /* ---------------- 格子 ---------------- */
@@ -470,7 +470,7 @@ html.dark .thumb svg { filter: brightness(.93); }
   height: 7.4mm; border-bottom: 1px dashed color-mix(in srgb, currentColor 55%, #fff);
   display: grid; place-items: center; position: relative;
 }
-.cell-py span { font-family: '拼音体', serif; font-size: 16px; line-height: 1; color: #444; letter-spacing: .5px; }
+.cell-py span { font-family: '拼音体', serif; font-size: 16px; line-height: 1; color: #000; letter-spacing: .5px; }
 /* 拼音行样式四档。作业本上见过的就这几种，格子本身不动，只换那条线的画法：
    grid 虚线格（默认，整行一条虚线当底）；under 下划线（离字远一点）；
    paren 小括号（左右各一撇，一音节一组）；box 长方格（左右各一条竖线）。 */
@@ -531,7 +531,7 @@ html.dark .thumb svg { filter: brightness(.93); }
 }
 .hb-py {
   font-family: '拼音体', serif; font-size: 11px; line-height: 1;
-  color: #444; letter-spacing: .3px; white-space: nowrap;
+  color: #000; letter-spacing: .3px; white-space: nowrap;
 }
 /* 笔顺小图挤一行：一条提示条，二十几画也横着排下去，换行就把行撑高了 */
 .hb-strokes { display: flex; flex-wrap: nowrap; align-items: center; gap: .3mm; flex: 1 1 auto; min-width: 0; }
@@ -622,7 +622,7 @@ html.dark .thumb svg { filter: brightness(.93); }
 /* 作文稿纸右侧 10mm 的字数栏：一行一个累计字数 */
 .paper-marks {
   flex: 0 0 10mm; display: flex; flex-direction: column;
-  font-size: 8px; color: #98a2b3; text-align: right;
+  font-size: 8px; color: #000; text-align: right;
 }
 .paper-marks i {
   display: block; height: var(--paper-row); line-height: var(--paper-row);
@@ -720,6 +720,8 @@ html.dark .thumb svg { filter: brightness(.93); }
     margin: 0; page-break-after: always; break-after: page; overflow: hidden;
   }
   .sheet:last-child { page-break-after: auto; break-after: auto; }
+  /* 标题仍可能被旧数据的内联色改成灰色，打印时统一压成纯黑 */
+  .sheet-title { color: #000 !important; }
   .cell-cn, .cell-en, .cell-pen, .glyph, .math-item { break-inside: avoid; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
