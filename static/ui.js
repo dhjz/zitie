@@ -932,7 +932,7 @@
     template: `
       <div class="sheet" :class="doc.kind === 'math' ? 'sheet-math' : ''" :style="padStyle">
         <div class="sheet-hd" v-if="!(doc.kind === 'math' && doc.columns === 2)">
-          <div class="sheet-title" :style="{ borderBottomColor: doc.line, color: doc.titleColor || '#000' }">{{ doc.title || '字帖练习本' }}</div>
+          <div class="sheet-title" :style="{ color: doc.titleColor || '#000' }">{{ doc.title || '字帖练习本' }}</div>
           <div v-if="doc.kind === 'math'" class="sheet-time">
             <span>用时：________</span>
             <span v-if="footText" class="sheet-time-foot">{{ footText }}</span>
@@ -971,7 +971,7 @@
           <div v-else-if="doc.kind === 'math'" class="math-page" :class="'math-cols-' + (doc.columns || 1)">
             <div v-for="(sec, si) in items" :key="si" class="math-section">
               <div v-if="doc.columns === 2" class="math-section-hd">
-                <span class="math-section-title" :style="{ borderBottomColor: doc.line }">{{ doc.title || '口算练习' }}</span>
+                <span class="math-section-title">{{ doc.title || '口算练习' }}</span>
                 <span class="math-section-time">
                   <span>用时：________</span>
                   <span v-if="footText" class="math-section-time-foot">{{ footText }}</span>
