@@ -690,7 +690,7 @@ html.dark .thumb svg { filter: brightness(.93); }
 }
 .math-section-time { display: flex; flex-direction: row; align-items: baseline; gap: 2mm; white-space: nowrap; font-size: 12px; color: #000; letter-spacing: .5px; }
 .math-section-time-foot { font-size: 10px; color: #000; }
-.math-cols-2 .math-section { border-bottom: 1px dashed #d9e0ea; }
+.math-cols-2 .math-section { border-bottom: 1px dashed #666; }
 .math-cols-2 .math-section:last-child { border-bottom: 0; }
 .math-wrap { display: flex; flex-wrap: wrap; width: 100%; padding: 4mm 2mm 0; align-content: flex-start; }
 .math-item {
