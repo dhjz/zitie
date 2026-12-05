@@ -698,7 +698,7 @@ html.dark .thumb svg { filter: brightness(.93); }
   font-size: 19px; color: #000; padding-left: 4mm; white-space: nowrap;
   box-sizing: border-box;
 }
-.math-item .blank { min-width: 14mm; border-bottom: 1px solid #9aa5b8; height: 5mm; display: inline-block; vertical-align: -1mm; }
+.math-item .blank { min-width: 14mm; border-bottom: 1px solid #000; height: 5mm; display: inline-block; vertical-align: -1mm; }
 .math-item .bracket { color: #000; }
 .math-item .op { margin: 0 3px; color: #000; }
 
