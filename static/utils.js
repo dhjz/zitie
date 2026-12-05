@@ -1508,6 +1508,7 @@
         kind: 'math', title: form.title, cols: 3, cellH: rowH,
         columns, fontScale: 1,
         line: form.border_color || 'rgb(56, 152, 219)', ink: form.font_color,
+        titleColor: '#000',
         foot: Z.footOf(form.foot),
       },
       pages: [],
