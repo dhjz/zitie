@@ -19,7 +19,7 @@
     position: 0,      // 0 常规（= 后填） 1 随机挖空
     foot: 1,
     border_color: 'rgb(56, 152, 219)',
-    font_color: 'rgb(84, 92, 104)',
+    font_color: '#000',
   };
 
   // 参与自动保存与导出；inputs 里的是输入类，不落盘也不导出

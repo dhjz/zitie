@@ -416,6 +416,18 @@ html.dark .thumb svg { filter: brightness(.93); }
 .sheet-time-foot { font-size: 10px; color: #6b7688; }
 .sheet-bd { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; min-height: 0; }
 .sheet-math .sheet-ft { height: 4mm; }
+/* 数学练习页：题目、标题、用时和姓名日期等可见文字统一用纯黑 */
+.sheet-math,
+.sheet-math .sheet-title,
+.sheet-math .sheet-time,
+.sheet-math .sheet-time-foot,
+.sheet-math .math-section-title,
+.sheet-math .math-section-time,
+.sheet-math .math-section-time-foot,
+.sheet-math .math-item,
+.sheet-math .math-item .op,
+.sheet-math .math-item .bracket,
+.sheet-math .foot-page { color: #000; }
 .sheet-ft {
   /* 14mm 而不是 8mm：姓名那行离格区太近，孩子没地方落笔。
      高度加上去的是「格区到横线之间的空白」，横线仍贴着纸底 8mm 的位置。 */
@@ -673,22 +685,22 @@ html.dark .thumb svg { filter: brightness(.93); }
   padding: 0 4mm 1mm; height: 6mm; flex: 0 0 auto;
 }
 .math-section-title {
-  font-size: 14px; font-weight: 600; color: #2b3340; letter-spacing: 1px;
+  font-size: 14px; font-weight: 600; color: #000; letter-spacing: 1px;
   padding: 0 8px 2px; border-bottom: 2px solid currentColor;
 }
-.math-section-time { display: flex; flex-direction: row; align-items: baseline; gap: 2mm; white-space: nowrap; font-size: 12px; color: #56637a; letter-spacing: .5px; }
-.math-section-time-foot { font-size: 10px; color: #6b7688; }
+.math-section-time { display: flex; flex-direction: row; align-items: baseline; gap: 2mm; white-space: nowrap; font-size: 12px; color: #000; letter-spacing: .5px; }
+.math-section-time-foot { font-size: 10px; color: #000; }
 .math-cols-2 .math-section { border-bottom: 1px dashed #d9e0ea; }
 .math-cols-2 .math-section:last-child { border-bottom: 0; }
 .math-wrap { display: flex; flex-wrap: wrap; width: 100%; padding: 4mm 2mm 0; align-content: flex-start; }
 .math-item {
   width: 33.333%; height: 12.4mm; display: flex; align-items: center; gap: 6px;
-  font-size: 19px; color: #1f2733; padding-left: 4mm; white-space: nowrap;
+  font-size: 19px; color: #000; padding-left: 4mm; white-space: nowrap;
   box-sizing: border-box;
 }
 .math-item .blank { min-width: 14mm; border-bottom: 1px solid #9aa5b8; height: 5mm; display: inline-block; vertical-align: -1mm; }
-.math-item .bracket { color: #5a6679; }
-.math-item .op { margin: 0 3px; color: #4a5568; }
+.math-item .bracket { color: #000; }
+.math-item .op { margin: 0 3px; color: #000; }
 
 /* ---------------- 打印 ---------------- */
 @media print {
