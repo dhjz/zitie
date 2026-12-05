@@ -10,7 +10,7 @@
   /* 笔顺条字头行的墨色：两样都写死，不跟「字色」联动。
      小图只有 3mm 见方，跟着字色调成浅红浅灰，打出来就是一片糊 ——
      它只是「这一笔先写哪儿」的提示，不需要跟描红同色，干脆压成纯黑最清楚。 */
-  const HEAD_INK = '#262c36'; // 整字：沿用原来那个深墨色
+  const HEAD_INK = '#000';    // 首格示范字：纯黑，打印才清楚
   const STRIP_INK = '#000';   // 一溜笔顺小图：纯黑，小图靠它才看得清
 
   /* ---------------- 控件 ---------------- */
@@ -174,7 +174,7 @@
     name: 'ZGlyph',
     props: {
       ch: { type: String, default: '' },
-      ink: { type: String, default: '#111' },
+      ink: { type: String, default: HEAD_INK },
       upTo: { type: [Number, null], default: null }, // 只画前 N 笔
       mode: { type: String, default: 'stroke' },     // stroke 笔画轮廓 / text 字体整字
       fontCss: { type: String, default: '' },
@@ -389,7 +389,7 @@
           medianPaths: v.mw && g.value ? (g.value.m || []).map(Z.polyPath) : [],
         };
       });
-      const ink = computed(() => (props.head ? '#262c36' : props.ink));
+      const ink = computed(() => (props.head ? HEAD_INK : props.ink));
       const uid = 'zn' + Math.random().toString(36).slice(2, 8);
       return { g, box, spec, sp, dots, ink, uid };
     },
@@ -665,7 +665,7 @@
         </div>
         <div class="cell-ch" :style="{ minHeight: cellH + 'mm' }">
           <i class="cell-guide" :class="guide"></i>
-          <z-glyph v-if="cell.ch" :ch="cell.ch" :ink="cell.head ? '#262c36' : ink"
+          <z-glyph v-if="cell.ch" :ch="cell.ch" :ink="cell.head ? HEAD_INK : ink"
             :mode="mode" :up-to="cell.upTo" :font-css="fontCss" :trace="trace" :head="cell.head" />
         </div>
       </div>`,
@@ -777,7 +777,7 @@
       const uid = 'zec' + Math.random().toString(36).slice(2, 8);
       const paint = computed(() => {
         const r2 = (v) => Math.round(v * 100) / 100;
-        const none = { fill: '#262c36', stroke: 'none', w: 0, dash: null, cap: null, dots: false };
+        const none = { fill: HEAD_INK, stroke: 'none', w: 0, dash: null, cap: null, dots: false };
         if (props.cell.head) return none;
         // 这里的量纲是 mm、字形是「文字」，描边按字号的百分比给（见 Zu.TRACE_EM）
         const em = Z.traceEm(Z.traceOf(props.trace)) || Z.traceOf(props.trace);
@@ -932,7 +932,7 @@
     template: `
       <div class="sheet" :class="doc.kind === 'math' ? 'sheet-math' : ''" :style="padStyle">
         <div class="sheet-hd" v-if="!(doc.kind === 'math' && doc.columns === 2)">
-          <div class="sheet-title" :style="{ borderBottomColor: doc.line, color: doc.titleColor || '#2b3340' }">{{ doc.title || '字帖练习本' }}</div>
+          <div class="sheet-title" :style="{ borderBottomColor: doc.line, color: doc.titleColor || '#000' }">{{ doc.title || '字帖练习本' }}</div>
           <div v-if="doc.kind === 'math'" class="sheet-time">
             <span>用时：________</span>
             <span v-if="footText" class="sheet-time-foot">{{ footText }}</span>
