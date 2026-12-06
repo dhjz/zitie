@@ -13,6 +13,7 @@
     brackets: 0,
     plus: 1,          // 结果非负
     integer: 1,       // 结果为整数
+    scope: 'operand', // 范围约束：operand 运算数在范围内 / result 结果在范围内
     columns: 1,       // 每页分栏：1 单栏 2 上下两栏
     total: 60,        // 每页题数：30/40/60/84（单栏只支持 30/40/60）
     pages: 1,         // 生成页数
@@ -43,6 +44,7 @@
         { v: 1, label: '加法' }, { v: 2, label: '减法' }, { v: 3, label: '加减' },
         { v: 4, label: '乘法' }, { v: 5, label: '除法' }, { v: 6, label: '乘除' }, { v: 7, label: '混合' },
       ];
+      const scopeOptions = [{ v: 'operand', label: '运算数' }, { v: 'result', label: '结果' }];
       const countOptions = [{ v: 2, label: '两个数' }, { v: 3, label: '三个数' }, { v: 4, label: '四个数' }];
       const columnOptions = [{ v: 1, label: '1 栏' }, { v: 2, label: '2 栏' }];
       const totalOptions = [{ v: 30, label: '30' }, { v: 40, label: '40' }, { v: 60, label: '60' }, { v: 84, label: '84' }];
@@ -71,7 +73,7 @@
       }, { immediate: true });
 
       return { ...gen, form, doc, pages, items, generate, print,
-        typeOptions, rangeOptions, cipherOptions, countOptions, totalOptions: availableTotals, numRangeOptions,
+        typeOptions, rangeOptions, scopeOptions, cipherOptions, countOptions, totalOptions: availableTotals, numRangeOptions,
         columnOptions, pageCountOptions: [{ v: 1, label: '1 页' }, { v: 2, label: '2 页' }, { v: 3, label: '3 页' }, { v: 4, label: '4 页' }, { v: 5, label: '5 页' }],
         customRange, rangeText, applyRange, showPlus, footOptions: Z.FOOT_OPTIONS,
         borderColors: Z.BORDER_COLORS, inkColors: Z.INK_COLORS };
@@ -89,6 +91,9 @@
                   <input class="input" v-model="rangeText" style="width:96px" placeholder="10-19" />
                   <button class="btn" @click="applyRange">自定义</button>
                 </div>
+              </z-field>
+              <z-field label="范围约束" tip="运算数：参与运算的数在范围内（默认）；结果：最终得数在范围内">
+                <z-seg v-model="form.scope" :options="scopeOptions"></z-seg>
               </z-field>
               <z-field label="运算"><z-seg v-model="form.cipher" :options="cipherOptions"></z-seg></z-field>
               <z-field label="个数"><z-seg v-model="form.count" :options="countOptions"></z-seg></z-field>
@@ -124,6 +129,7 @@
 
           <div class="card">
             <div class="card-bd hint">
+              范围约束选「结果」时得数落在范围内，选「运算数」时参与运算的数落在范围内。
               除法先定商和除数再乘回去，保证整除；「结果非负」打开后减法不会出负数。
               三个数以上按先乘除后加减算，括号只包前两个数。
             </div>

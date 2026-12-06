@@ -540,7 +540,10 @@
     const wantInt = String(form.integer) === '1';
     const wantPlus = String(form.plus) === '1';
     const brackets = String(form.brackets) === '1' && count > 2;
+    const scopeResult = form.scope === 'result';
     const top = Math.max(hi, lo + 1);
+    // 约束结果时，运算数改用 0~hi：否则 10-19 范围的乘法、除法只能兜底成加法
+    const numLo = scopeResult ? 0 : lo;
 
     for (let attempt = 0; attempt < 400; attempt++) {
       const ops = opsFor(form.cipher, count);
@@ -550,7 +553,16 @@
       for (let i = 0; i < count; i++) {
         const prevOp = i > 0 ? ops[i - 1] : null;
         if (!decimal && prevOp === '÷') {
-          // 除法先定除数和商，乘回去当被除数，保证整除也不越界
+          if (scopeResult) {
+            // 商必须落在 lo~hi；除数取 2~9，被除数不受范围约束
+            const d = Z.randInt(2, Math.min(5, Math.max(2, Math.floor(99 / Math.max(1, lo)))));
+            const qLo = Math.max(1, lo);
+            const q = Z.randInt(qLo, hi);
+            nums[i - 1] = d * q;
+            nums[i] = d;
+            continue;
+          }
+          // 原有：先定除数和商，乘回去当被除数，保证整除也不越界
           const d = Z.randInt(2, Math.max(2, Math.min(top, 9)));
           const qMax = Math.max(1, Math.floor(top / d));
           const qMin = Math.max(1, Math.ceil(lo / d));
@@ -567,19 +579,25 @@
           continue;
         }
         if (decimal) {
-          nums.push(Number((Z.randInt(lo, hi) + Z.randInt(0, 9) / 10).toFixed(1)));
+          nums.push(Number((Z.randInt(numLo, hi) + Z.randInt(0, 9) / 10).toFixed(1)));
         } else {
-          nums.push(Z.randInt(lo, hi));
+          nums.push(Z.randInt(numLo, hi));
         }
       }
       if (!ok) continue;
-      if (nums.some((n) => !isFinite(n) || n < Math.min(0, lo) || n > top)) continue;
+      const numCap = scopeResult ? Math.max(top, hi * 9) : top; // 结果的被除数可能是 商×9
+      if (nums.some((n) => !isFinite(n) || n < Math.min(0, lo) || n > numCap)) continue;
 
       const total = evalExpr(nums, ops, brackets);
       if (!isFinite(total)) continue;
       if (wantInt && !Number.isInteger(total)) continue;
       if (wantPlus && total < 0) continue;
-      if (total > top * 4) continue; // 乘法容易出离谱的大数，给孩子做的题别太夸张
+      if (scopeResult) {
+        // 结果为约束对象：整道式的得数必须落在 lo~hi 里
+        if (total < lo || total > hi) continue;
+      } else if (total > top * 4) {
+        continue; // 乘法容易出离谱的大数，给孩子做的题别太夸张
+      }
 
       // 挖空某个数时得验一下：那个空填回去要唯一、要在数值范围里、不能负。
       // 否则题面上会冒出 27 这种孩子还没学的数。
@@ -600,7 +618,13 @@
       return { nums, ops, total, blank, brackets };
     }
 
-    // 兜底：两道数的加法，永远出得来
+    // 兜底：两道数的加法，总是能出在范围内
+    if (scopeResult) {
+      // 先定结果，再把结果拆成两个非负加数；lo 为负时让 a 落到 lo~0，b 补足到 result
+      const result = Z.randInt(wantPlus ? Math.max(lo, 0) : lo, hi);
+      const a = result >= 0 ? Z.randInt(0, result) : Z.randInt(lo, Math.min(0, result));
+      return { nums: [a, result - a], ops: ['+'], total: result, blank: 'total', brackets: false };
+    }
     const a = Z.randInt(lo, hi);
     const b = Z.randInt(lo, hi);
     return { nums: [a, b], ops: ['+'], total: a + b, blank: 'total', brackets: false };
