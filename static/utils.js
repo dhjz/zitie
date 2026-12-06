@@ -537,9 +537,37 @@
   }
   Z.evalExpr = evalExpr;
 
+  // 乘除法里「乘 1 / 除 1 / 相同的两个数相除」太没难度，单独标出来，
+  // 生成时优先避开；组合数实在不够时每页最多留 3 道。
+  const isOne = (n) => Math.abs(Number(n) - 1) < 1e-9;
+  const isTrivialFactor = (n) => Math.abs(Number(n)) < 1e-9 || isOne(n); // 乘 0 / 乘 1
+  const isTrivialPair = (op, a, b) => {
+    if (op === '×') return isTrivialFactor(a) || isTrivialFactor(b);
+    if (op === '÷') return isOne(b) || Math.abs(a - b) < 1e-9; // 除 1 或自己除自己
+    return false;
+  };
+  const hasTrivialMD = (form, q) => {
+    const cipher = Number(form.cipher);
+    if (cipher !== 4 && cipher !== 5 && cipher !== 6 && cipher !== 7) return false;
+    const nums = q.nums;
+    const ops = q.ops;
+    // 括号只包前两个数，先算这对
+    if (q.brackets && nums.length > 2 && (ops[0] === '×' || ops[0] === '÷')
+      && isTrivialPair(ops[0], nums[0], nums[1])) return true;
+    for (let i = ops.length - 1; i >= 0; i--) {
+      const a = nums[i];
+      const b = nums[i + 1];
+      // 前面的乘除结果若又被乘除，检查的是中间结果，这里只看原始数对
+      if (!(ops[i] === '×' || ops[i] === '÷')) continue;
+      if (isTrivialPair(ops[i], a, b)) return true;
+    }
+    return false;
+  };
+
   // 生成一道题：{ nums, ops, total, blank, brackets }
   // blank 是 'total'（等号后填空）或某个数字下标（挖掉某个数）
-  Z.makeQuestion = (form) => {
+  // allowTrivialMD：只在范围窄到没有非平凡乘除时才放开（每页最多 3 道）
+  Z.makeQuestion = (form, allowTrivialMD) => {
     const count = Z.clamp(form.count || 2, 2, 4);
     const [lo, hi] = parseRange(form.max);
     const decimal = String(form.type) === '2';
@@ -551,7 +579,7 @@
     // 约束结果时，运算数改用 1~hi：否则 10-19 范围的乘法、除法只能兜底成加法
     const numLo = scopeResult ? 1 : lo;
 
-    for (let attempt = 0; attempt < 400; attempt++) {
+    for (let attempt = 0; attempt < 1200; attempt++) {
       const ops = opsFor(form.cipher, count);
       const nums = [];
       let ok = true;
@@ -604,6 +632,7 @@
       } else if (total > top * 4) {
         continue; // 乘法容易出离谱的大数，给孩子做的题别太夸张
       }
+      if (!allowTrivialMD && hasTrivialMD(form, { nums, ops, brackets })) continue;
 
       // 挖空某个数时得验一下：那个空填回去要唯一、要在数值范围里、不能负。
       // 否则题面上会冒出 27 这种孩子还没学的数。
@@ -1497,18 +1526,25 @@
     const rowH = Math.floor((availH / rows) * 100) / 100; // 向下取整，宁可差一点也别溢出
     // 每页独立出题、页内不重样：挖空位置不同也算同一道，跨页允许出现相同算式。
     const questionKey = (q) => `${q.nums.join(',')}|${q.ops.join(',')}|${q.brackets ? 1 : 0}`;
+    const TRIVIAL_PER_PAGE = 3; // 乘 1 / 除 1 / 相同数相除每页最多 3 道
     const pages = [];
     for (let p = 0; p < pageCount; p++) {
       const seen = new Set();
       const qs = [];
+      let trivialUsed = 0;
       for (let i = 0; i < perPage; i++) {
-        let q = Z.makeQuestion(form);
+        // 前 3 道允许 trivial 兜底（范围太窄时也能出对运算），之后一律避开
+        const allowTrivial = trivialUsed < TRIVIAL_PER_PAGE;
+        let q = Z.makeQuestion(form, allowTrivial);
+        let trivial = allowTrivial && hasTrivialMD(form, q);
         let key = questionKey(q);
-        // 撞到本页已有的算式就重出；400 次重试足够覆盖常规题量。
-        for (let retry = 0; retry < 400 && seen.has(key); retry++) {
-          q = Z.makeQuestion(form);
+        // 撞到本页已有的算式，或 trivial 题超额，就重出
+        for (let retry = 0; retry < 400 && (seen.has(key) || (trivial && !allowTrivial)); retry++) {
+          q = Z.makeQuestion(form, allowTrivial);
+          trivial = allowTrivial && hasTrivialMD(form, q);
           key = questionKey(q);
         }
+        if (trivial) trivialUsed++;
         seen.add(key);
         qs.push(q);
       }
