@@ -7,6 +7,12 @@
   /* ---------------- 小工具 ---------------- */
   Z.clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, Number(v) || 0));
   Z.randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  // 口算题避免出现 0：0 没有难度，问 0 和乘 0 都太简单
+  Z.randPositive = (lo, hi) => {
+    const n = Z.randInt(Math.max(1, Math.ceil(lo)), hi);
+    if (n >= 1) return n;
+    return hi >= 1 ? 1 : 0;
+  };
   Z.chars = (text) => (String(text || '').match(/[\u4e00-\u9fa5]/g) || []);
   Z.paginate = (list, per) => {
     if (!list.length) return [[]];
@@ -542,8 +548,8 @@
     const brackets = String(form.brackets) === '1' && count > 2;
     const scopeResult = form.scope === 'result';
     const top = Math.max(hi, lo + 1);
-    // 约束结果时，运算数改用 0~hi：否则 10-19 范围的乘法、除法只能兜底成加法
-    const numLo = scopeResult ? 0 : lo;
+    // 约束结果时，运算数改用 1~hi：否则 10-19 范围的乘法、除法只能兜底成加法
+    const numLo = scopeResult ? 1 : lo;
 
     for (let attempt = 0; attempt < 400; attempt++) {
       const ops = opsFor(form.cipher, count);
@@ -579,9 +585,9 @@
           continue;
         }
         if (decimal) {
-          nums.push(Number((Z.randInt(numLo, hi) + Z.randInt(0, 9) / 10).toFixed(1)));
+          nums.push(Number((Z.randPositive(numLo, hi) + Z.randInt(0, 9) / 10).toFixed(1)));
         } else {
-          nums.push(Z.randInt(numLo, hi));
+          nums.push(Z.randPositive(numLo, hi));
         }
       }
       if (!ok) continue;
@@ -620,13 +626,14 @@
 
     // 兜底：两道数的加法，总是能出在范围内
     if (scopeResult) {
-      // 先定结果，再把结果拆成两个非负加数；lo 为负时让 a 落到 lo~0，b 补足到 result
-      const result = Z.randInt(wantPlus ? Math.max(lo, 0) : lo, hi);
-      const a = result >= 0 ? Z.randInt(0, result) : Z.randInt(lo, Math.min(0, result));
+      // 先定结果，再把结果拆成两个正加数；结果小于 2 时没法拆，退回 1+1
+      const result = Z.randInt(wantPlus ? Math.max(lo, 2) : lo, hi);
+      if (result < 2) return { nums: [1, 1], ops: ['+'], total: 2, blank: 'total', brackets: false };
+      const a = result >= 2 ? Z.randInt(1, result - 1) : Z.randInt(Math.max(1, lo), result - 1);
       return { nums: [a, result - a], ops: ['+'], total: result, blank: 'total', brackets: false };
     }
-    const a = Z.randInt(lo, hi);
-    const b = Z.randInt(lo, hi);
+    const a = Z.randPositive(lo, hi);
+    const b = Z.randPositive(lo, hi);
     return { nums: [a, b], ops: ['+'], total: a + b, blank: 'total', brackets: false };
   };
 
