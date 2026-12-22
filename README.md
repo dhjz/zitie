@@ -119,3 +119,6 @@ python3 scripts/pack-lite.py --tag v1.0-lite   # 产物 dist/zitie-lite-v1.0-lit
 
 - 项目地址: [https://github.com/dhjz/zitie]( https://github.com/dhjz/zitie)  
 - 预览地址: [https://dhjz.github.io/zitie/](https://dhjz.github.io/zitie/)
+  
+# 如果你觉得对你有帮助, 可以鼓励一下哦~
+- <img src="https://gcore.jsdelivr.net/gh/dhjz/hanzi-study@master/appimg/zanshang.jpg" style="width: 340px;"/>
